@@ -340,7 +340,7 @@ def detect_header(lines, ext, max_region=None):
 
 
 def _closing(header_style):
-    """The end marker clmgr writes when it moves text off a comment line"""
+    """The closing line clmgr writes when it needs to supply one"""
     return header_style.get("close", header_style["end"])
 
 
@@ -432,7 +432,7 @@ def _split_header_end(line, header_style, nl):
         return [line]
 
     lines = []
-    if before.strip() == "":
+    if before.strip() == "" or before.lstrip() + end == _closing(header_style):
         lines.append(_closing(header_style) + nl)
     elif _is_decoration(before):
         # Decoration, such as " **/" or "-----*/", stays with the end marker
@@ -578,13 +578,13 @@ def render_insert(cfg, ext, offset, lines, nl, max_region=None):
     start = comments.get(ext).get("start")
     char = comments.get(ext).get("char")
     line = comments.get(ext).get("line")
-    end = comments.get(ext).get("end")
+    end = _closing(comments[ext])
     divider = comments.get(ext).get("divider")
     license_start = comments.get(ext).get("license").get("start")
     license_end = comments.get(ext).get("license").get("end")
 
     # Detect an existing header block at the top of the file (position-agnostic)
-    header = _find_header_block(lines, start, end, max_region=max_region)
+    header = _find_comment(lines, comments[ext], max_region)
 
     # A comment without a copyright, such as a directive, is left as it is in
     # copyright_only styles and the header is written above it
