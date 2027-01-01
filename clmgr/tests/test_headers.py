@@ -411,6 +411,43 @@ BANNER_START = "/*! " + "*" * 77 + "\n"
 BANNER_END = "*" * 78 + " */\n"
 
 
+def test_banner_ends_at_the_first_plain_closing_marker():
+    code = "const a = 'Copyright';\nfoo();\n" + BANNER_START + "Later\n" + BANNER_END
+    action, text = run(
+        "ts",
+        BANNER_START + "Copyright (c) 2015 Old\n */\n" + code,
+        license={"enabled": False},
+    )
+
+    assert action == "update"
+    assert text == BANNER_START + f"{SPDX}\n */\n" + code
+
+
+def test_copyright_is_added_inside_a_banner_with_a_plain_end():
+    code = (
+        ".a::before { content: 'Copyright'; }\n" + BANNER_START + "Later\n" + BANNER_END
+    )
+    action, text = run(
+        "css", BANNER_START + "Note\n*/\n" + code, license={"enabled": False}
+    )
+
+    assert action == "add"
+    assert text == BANNER_START + f"{SPDX}\nNote\n*/\n" + code
+
+
+def test_code_on_the_closing_line_of_a_banner_is_preserved():
+    code = "const a = 'Copyright';\n"
+    for closing in (" */", BANNER_END.rstrip()):
+        action, text = run(
+            "js",
+            BANNER_START + "Copyright (c) 2015 Old\n" + closing + " " + code,
+            license={"enabled": False},
+        )
+
+        assert action == "update"
+        assert text == BANNER_START + f"{SPDX}\n" + BANNER_END + code
+
+
 def test_external_license_is_added_inside_the_header():
     action, text = run(
         "js",

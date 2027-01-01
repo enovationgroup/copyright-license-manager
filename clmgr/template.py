@@ -79,7 +79,9 @@ BANNER = {
     "start": "/*! *****************************************************************************",
     "char": "*",
     "line": "",
-    "end": "****************************************************************************** */",
+    # The stars decorate new banners, but any */ ends the block comment.
+    "end": "*/",
+    "close": "****************************************************************************** */",
     "divider": False,
     "license": {"start": "---", "end": "---"},
     "other_comments": [SLASH_LINES],
@@ -140,6 +142,7 @@ def style(comment_style, prologue=()):
         "markup": False,
         "copyright_only": False,
         **comment_style,
+        "close": comment_style.get("close", comment_style["end"]),
         "license": dict(comment_style["license"]),
         "legacy": [dict(legacy) for legacy in comment_style.get("legacy", [])],
         "other_comments": [
